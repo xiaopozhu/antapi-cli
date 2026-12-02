@@ -21,7 +21,7 @@ func TestSSLCommandUsesPublishedGatewayContract(t *testing.T) {
 	}{
 		{"inspect_defaults", `{"domain":"antapi.dev"}`, `{"domain":{"normalized":"antapi.dev","port":443},"verification":{"trusted":true},"summary":{"grade":"A","score":100,"status":"valid"}}`, []string{"inspect", "antapi.dev", "--json"}},
 		{"inspect_unicode", `{"domain":"例子.中国"}`, `{"domain":{"normalized":"xn--fsqu00a.xn--fiqs8s","port":443},"summary":{"grade":"A","score":100,"status":"valid"}}`, []string{"inspect", "例子.中国", "--json"}},
-		{"inspect_port_and_idempotency", `{"domain":"antapi.dev","port":8443}`, `{"domain":{"normalized":"antapi.dev","port":8443},"connection":{"tls_version":"TLS 1.3"},"summary":{"grade":"A","score":100,"status":"valid"}}`, []string{"inspect", "antapi.dev", "--port", "8443", "--idempotency-key", "ssl-job-1", "--json"}},
+		{"inspect_port_and_idempotency", `{"domain":"antapi.dev","port":8443,"include_pem":true}`, `{"domain":{"normalized":"antapi.dev","port":8443},"connection":{"tls_version":"TLS 1.3"},"chain_pem":"-----BEGIN CERTIFICATE-----\nTEST\n-----END CERTIFICATE-----\n","summary":{"grade":"A","score":100,"status":"valid"}}`, []string{"inspect", "antapi.dev", "--port", "8443", "--include-pem", "--idempotency-key", "ssl-job-1", "--json"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var calls atomic.Int32

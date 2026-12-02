@@ -55,6 +55,7 @@ func sslCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command 
 				Name: "inspect", Usage: i18n.SSLInspectUsage, ArgsUsage: i18n.DomainArgument, OnUsageError: usageError,
 				Flags: []cli.Flag{
 					&cli.IntFlag{Name: "port", Usage: i18n.SSLPortUsage, DefaultText: "443", OnlyOnce: true},
+					&cli.BoolFlag{Name: "include-pem", Usage: i18n.SSLIncludePEMUsage, OnlyOnce: true},
 					&cli.StringFlag{Name: "idempotency-key", Usage: i18n.IdempotencyUsage, OnlyOnce: true},
 					&cli.BoolFlag{Name: "json", Usage: i18n.JSONUsage, OnlyOnce: true},
 				},
@@ -69,6 +70,9 @@ func sslCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command 
 							return invalid()
 						}
 						payload["port"] = port
+					}
+					if c.Bool("include-pem") {
+						payload["include_pem"] = true
 					}
 					config, err := commandConfig(c)
 					if err != nil {

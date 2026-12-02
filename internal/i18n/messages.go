@@ -26,6 +26,7 @@ const (
 	SSLUsage            = "Inspect SSL/TLS certificates, chain trust, and cipher configuration"
 	SSLInspectUsage     = "Perform a live read-only TLS handshake inspection through Gateway"
 	SSLPortUsage        = "Optional TLS port (default 443; allowed: 443, 8443, 465, 993, 995, 636, 853)"
+	SSLIncludePEMUsage  = "Include PEM-encoded certificates and concatenated chain_pem in response"
 	WebUsage            = "Search public webpages and extract clean Markdown"
 	WebSearchUsage      = "Search public webpages through Gateway"
 	WebFetchUsage       = "Fetch and extract a public webpage through Gateway"

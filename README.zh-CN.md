@@ -32,7 +32,7 @@ antapi dns lookup example.com --json
 antapi dns lookup example.com --types A,AAAA,MX,TXT --json
 antapi dns email-security example.com --dkim-selectors google,selector1 --json
 antapi ssl inspect example.com --json
-antapi ssl inspect example.com --port 8443 --json
+antapi ssl inspect example.com --port 8443 --include-pem --json
 antapi web search "antapi docs" --count 5 --need-content --json
 antapi web fetch https://antapi.dev --json
 antapi ocr recognize ./document.pdf --purpose text_recognition --json
