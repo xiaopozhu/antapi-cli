@@ -44,6 +44,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, info Buil
 		},
 		Commands: []*cli.Command{
 			whoisCommand(stdout, usageError),
+			dnsCommand(stdout, usageError),
 			webCommand(stdout, usageError),
 			ocrCommand(stdout, usageError),
 			asrCommand(stdout, usageError),
