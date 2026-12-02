@@ -6,7 +6,7 @@ The official AntAPI command-line client for terminal users and scripts. It uses 
 
 ## Status
 
-WHOIS lookup and TLD coverage, DNS lookup and email security (`dns`), Web Search & Fetch (`web`), Document OCR (`ocr`), Speech-to-Text (`asr`), Text-to-Speech (`tts`), profiles, JSON output, and five-platform release-candidate packaging are implemented. Development builds report `dev`. Batch jobs, login, and automatic retries are not implemented.
+WHOIS lookup and TLD coverage, DNS lookup and email security (`dns`), SSL/TLS certificate inspection (`ssl`), Web Search & Fetch (`web`), Document OCR (`ocr`), Speech-to-Text (`asr`), Text-to-Speech (`tts`), profiles, JSON output, and five-platform release-candidate packaging are implemented. Development builds report `dev`. Batch jobs, login, and automatic retries are not implemented.
 
 ## First use
 
@@ -31,6 +31,8 @@ antapi whois tlds --json
 antapi dns lookup example.com --json
 antapi dns lookup example.com --types A,AAAA,MX,TXT --json
 antapi dns email-security example.com --dkim-selectors google,selector1 --json
+antapi ssl inspect example.com --json
+antapi ssl inspect example.com --port 8443 --json
 antapi web search "antapi docs" --count 5 --need-content --json
 antapi web fetch https://antapi.dev --json
 antapi ocr recognize ./document.pdf --purpose text_recognition --json
@@ -40,11 +42,13 @@ antapi tts synthesize --text "Hello AntAPI" --voice stella --output ./speech.wav
 
 Configure only `ANTAPI_API_KEY` privately in your local environment. The CLI defaults to `https://api.antapi.dev` and needs no configuration file for the official service.
 
-Root flags `--config PATH`, `--profile NAME`, `--gateway-url ORIGIN`, and `--core-url ORIGIN` override non-secret settings. Put them before the product subcommand (`whois`, `dns`, `web`, `ocr`, `asr`, or `tts`). API keys are never command-line arguments.
+Root flags `--config PATH`, `--profile NAME`, `--gateway-url ORIGIN`, and `--core-url ORIGIN` override non-secret settings. Put them before the product subcommand (`whois`, `dns`, `ssl`, `web`, `ocr`, `asr`, or `tts`). API keys are never command-line arguments.
 
-Commands call only public Gateway paths (`/whois/v1/domains/{domain}`, `/whois/v1/tlds`, `/dns/v1/lookup`, `/dns/v1/email-security`, `/web/v1/search`, `/web/v1/fetch`, `/ocr/v1/recognize`, `/asr/v1/transcribe`, and `/tts/v1/synthesize`). They do not access databases or the internal Own API. Paid POST commands accept an optional `--idempotency-key` header and never automatically retry with a different key. The optional `core_url` setting is reserved for future public Catalog checks; commands do not call Core API or send keys there.
+Commands call only public Gateway paths (`/whois/v1/domains/{domain}`, `/whois/v1/tlds`, `/dns/v1/lookup`, `/dns/v1/email-security`, `/ssl/v1/inspect`, `/web/v1/search`, `/web/v1/fetch`, `/ocr/v1/recognize`, `/asr/v1/transcribe`, and `/tts/v1/synthesize`). They do not access databases or the internal Own API. Paid POST commands accept an optional `--idempotency-key` header and never automatically retry with a different key. The optional `core_url` setting is reserved for future public Catalog checks; commands do not call Core API or send keys there.
 
 `dns lookup` queries all eight record types by default; `--types` selects a comma-separated subset of `A,AAAA,CNAME,MX,TXT,NS,SOA,CAA`. `dns email-security` checks email authentication and transport DNS configuration; `--dkim-selectors` optionally supplies up to five distinct selectors. Lists ignore case and normalize duplicate entries. DNS hostnames may contain underscores, such as `_acme-challenge.example.com`; IP literals and private/reserved suffixes are rejected. Both commands are paid API calls, preserve the platform response and receipt metadata, and accept `--json` and `--idempotency-key`. A conclusive NXDOMAIN result is a successful billable lookup; consult the published API reference for pricing and retry rules.
+
+`ssl inspect` performs a live read-only TLS handshake inspection on port `443` by default, returning certificate chain details, expiry countdown, trust verification, TLS version, cipher suite, and an A–F security grade. `--port` optionally selects an allowlisted TLS port (`443`, `8443`, `465`, `993`, `995`, `636`, `853`). IP literals and private/reserved suffixes are rejected before networking; `--json` and `--idempotency-key` are supported.
 
 Unicode and Punycode domains are supported, including Unicode dot separators (`。`, `．`, `｡`). The API performs full IDNA normalization. The CLI checks input safety and bare-domain structure, rejecting URL schemes, paths, empty labels, spaces, control characters, ports, percent escapes, and queries. Help, version, and argument validation run before configuration, credentials, or networking.
 

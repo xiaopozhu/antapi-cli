@@ -6,7 +6,7 @@ AntAPI 官方本地客户端，供终端用户和自动化脚本使用。平台 
 
 ## 当前状态
 
-已实现 WHOIS 单域名查询与 TLD 覆盖列表、DNS 记录查询与邮件安全体检（`dns`）、网页搜索与抓取（`web`）、文档 OCR（`ocr`）、语音转文字（`asr`）、文字转语音（`tts`）、帮助、版本和固定源码候选制品构建。开发构建显示 `dev`；未实现批量任务、登录或自动重试。
+已实现 WHOIS 单域名查询与 TLD 覆盖列表、DNS 记录查询与邮件安全体检（`dns`）、SSL/TLS 证书与加密配置检查（`ssl`）、网页搜索与抓取（`web`）、文档 OCR（`ocr`）、语音转文字（`asr`）、文字转语音（`tts`）、帮助、版本和固定源码候选制品构建。开发构建显示 `dev`；未实现批量任务、登录或自动重试。
 
 ## 首次使用
 
@@ -31,6 +31,8 @@ antapi whois tlds --json
 antapi dns lookup example.com --json
 antapi dns lookup example.com --types A,AAAA,MX,TXT --json
 antapi dns email-security example.com --dkim-selectors google,selector1 --json
+antapi ssl inspect example.com --json
+antapi ssl inspect example.com --port 8443 --json
 antapi web search "antapi docs" --count 5 --need-content --json
 antapi web fetch https://antapi.dev --json
 antapi ocr recognize ./document.pdf --purpose text_recognition --json
@@ -40,11 +42,13 @@ antapi tts synthesize --text "Hello AntAPI" --voice stella --output ./speech.wav
 
 官方服务只需在本机私下配置 `ANTAPI_API_KEY`。CLI 默认使用 `https://api.antapi.dev`，无需先创建配置文件。
 
-`--config PATH`、`--profile NAME`、`--gateway-url ORIGIN`、`--core-url ORIGIN` 为非敏感配置覆盖，放在产品子命令（`whois`、`dns`、`web`、`ocr`、`asr`、`tts`）之前。AK 不接受命令参数；通过私密运行环境注入 `ANTAPI_API_KEY`，不要把真实值放入 shell 历史。
+`--config PATH`、`--profile NAME`、`--gateway-url ORIGIN`、`--core-url ORIGIN` 为非敏感配置覆盖，放在产品子命令（`whois`、`dns`、`ssl`、`web`、`ocr`、`asr`、`tts`）之前。AK 不接受命令参数；通过私密运行环境注入 `ANTAPI_API_KEY`，不要把真实值放入 shell 历史。
 
-各命令仅访问 Gateway 公开路径（`/whois/v1/domains/{domain}`、`/whois/v1/tlds`、`/dns/v1/lookup`、`/dns/v1/email-security`、`/web/v1/search`、`/web/v1/fetch`、`/ocr/v1/recognize`、`/asr/v1/transcribe`、`/tts/v1/synthesize`），不调用 Core。付费 POST 命令支持可选 `--idempotency-key`，绝不自动换键重提。`core_url` 仅保留集中配置位置供后续公开 Catalog 兼容核验；不会向 Core 发送 AK。
+各命令仅访问 Gateway 公开路径（`/whois/v1/domains/{domain}`、`/whois/v1/tlds`、`/dns/v1/lookup`、`/dns/v1/email-security`、`/ssl/v1/inspect`、`/web/v1/search`、`/web/v1/fetch`、`/ocr/v1/recognize`、`/asr/v1/transcribe`、`/tts/v1/synthesize`），不调用 Core。付费 POST 命令支持可选 `--idempotency-key`，绝不自动换键重提。`core_url` 仅保留集中配置位置供后续公开 Catalog 兼容核验；不会向 Core 发送 AK。
 
 `dns lookup` 默认查询全部八类记录，`--types` 可指定逗号分隔的 `A,AAAA,CNAME,MX,TXT,NS,SOA,CAA` 子集。`dns email-security` 检查邮件认证与传输相关的 DNS 配置，`--dkim-selectors` 可传入最多五个不同的选择器；列表忽略大小写并去重。DNS 记录名支持下划线，如 `_acme-challenge.example.com`，拒绝 IP 和私有/受限后缀。两个命令均为付费 API 调用，保留公开响应及凭证元数据，支持 `--json` 与 `--idempotency-key`。明确的 NXDOMAIN 结论属于成功计费查询，价格与重试规则以正式 API Reference 为准。
+
+`ssl inspect` 默认对 `443` 端口发起只读 TLS 握手检查，返回证书链详情、剩余过期天数、系统根信任校验、TLS 版本、加密套件与 A–F 安全评级。`--port` 可选白名单内的标准 TLS 端口（`443`、`8443`、`465`、`993`、`995`、`636`、`853`）；在读取配置与联网前即拒绝 IP 字面量与私有/保留后缀，支持 `--json` 与 `--idempotency-key`。
 
 域名支持 Unicode/Punycode 与 IDNA 的 Unicode 点分隔符（`。`、`．`、`｡`）；请求保留原始 Unicode 输入，由公开 API 执行完整 IDNA 和产品域名校验。CLI 检查裸域名结构与输入安全；拒绝协议、路径、空 label、空格、控制字符、端口、百分号和 query 等不安全输入。Help、Version 和参数错误先于配置、凭据与网络。
 
