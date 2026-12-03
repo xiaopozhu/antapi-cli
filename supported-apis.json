@@ -2,6 +2,7 @@
   { "product": "whois", "api_major": "v1" },
   { "product": "dns", "api_major": "v1" },
   { "product": "ssl", "api_major": "v1" },
+  { "product": "ip", "api_major": "v1" },
   { "product": "web", "api_major": "v1" },
   { "product": "ocr", "api_major": "v1" },
   { "product": "asr", "api_major": "v1" },

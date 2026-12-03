@@ -46,6 +46,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, info Buil
 			whoisCommand(stdout, usageError),
 			dnsCommand(stdout, usageError),
 			sslCommand(stdout, usageError),
+			ipCommand(stdout, usageError),
 			webCommand(stdout, usageError),
 			ocrCommand(stdout, usageError),
 			asrCommand(stdout, usageError),

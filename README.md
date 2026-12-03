@@ -6,7 +6,7 @@ The official AntAPI command-line client for terminal users and scripts. It uses 
 
 ## Status
 
-WHOIS lookup and TLD coverage, DNS lookup and email security (`dns`), SSL/TLS certificate inspection (`ssl`), Web Search & Fetch (`web`), Document OCR (`ocr`), Speech-to-Text (`asr`), Text-to-Speech (`tts`), profiles, JSON output, and five-platform release-candidate packaging are implemented. Development builds report `dev`. Batch jobs, login, and automatic retries are not implemented.
+WHOIS lookup and TLD coverage, DNS lookup and email security (`dns`), SSL/TLS certificate inspection (`ssl`), IP & ASN intelligence (`ip`), Web Search & Fetch (`web`), Document OCR (`ocr`), Speech-to-Text (`asr`), Text-to-Speech (`tts`), profiles, JSON output, and five-platform release-candidate packaging are implemented. Development builds report `dev`. Async WHOIS batch jobs, login, and automatic retries are not implemented.
 
 ## First use
 
@@ -33,6 +33,8 @@ antapi dns lookup example.com --types A,AAAA,MX,TXT --json
 antapi dns email-security example.com --dkim-selectors google,selector1 --json
 antapi ssl inspect example.com --json
 antapi ssl inspect example.com --port 8443 --include-pem --json
+antapi ip lookup 1.1.1.1 --include-ptr --json
+antapi ip batch 1.1.1.1 8.8.8.8 2606:4700:4700::1111 --json
 antapi web search "antapi docs" --count 5 --need-content --json
 antapi web fetch https://antapi.dev --json
 antapi ocr recognize ./document.pdf --purpose text_recognition --json

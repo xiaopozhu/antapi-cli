@@ -6,7 +6,7 @@ AntAPI 官方本地客户端，供终端用户和自动化脚本使用。平台 
 
 ## 当前状态
 
-已实现 WHOIS 单域名查询与 TLD 覆盖列表、DNS 记录查询与邮件安全体检（`dns`）、SSL/TLS 证书与加密配置检查（`ssl`）、网页搜索与抓取（`web`）、文档 OCR（`ocr`）、语音转文字（`asr`）、文字转语音（`tts`）、帮助、版本和固定源码候选制品构建。开发构建显示 `dev`；未实现批量任务、登录或自动重试。
+已实现 WHOIS 单域名查询与 TLD 覆盖列表、DNS 记录查询与邮件安全体检（`dns`）、SSL/TLS 证书与加密配置检查（`ssl`）、IP 与 ASN 情报查询及批量查询（`ip`）、网页搜索与抓取（`web`）、文档 OCR（`ocr`）、语音转文字（`asr`）、文字转语音（`tts`）、帮助、版本和固定源码候选制品构建。开发构建显示 `dev`；未实现异步 WHOIS 批量任务、登录或自动重试。
 
 ## 首次使用
 
@@ -33,6 +33,8 @@ antapi dns lookup example.com --types A,AAAA,MX,TXT --json
 antapi dns email-security example.com --dkim-selectors google,selector1 --json
 antapi ssl inspect example.com --json
 antapi ssl inspect example.com --port 8443 --include-pem --json
+antapi ip lookup 1.1.1.1 --include-ptr --json
+antapi ip batch 1.1.1.1 8.8.8.8 2606:4700:4700::1111 --json
 antapi web search "antapi docs" --count 5 --need-content --json
 antapi web fetch https://antapi.dev --json
 antapi ocr recognize ./document.pdf --purpose text_recognition --json
