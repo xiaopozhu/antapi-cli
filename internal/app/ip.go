@@ -29,6 +29,17 @@ func parseIPLiteral(raw string) (string, bool) {
 	return addr.Unmap().String(), true
 }
 
+func parseIPOrDomainTarget(raw string) (string, bool) {
+	if ip, ok := parseIPLiteral(raw); ok {
+		return ip, true
+	}
+	trimmed := strings.TrimSpace(raw)
+	if validDNSDomain(trimmed) {
+		return strings.TrimSuffix(trimmed, "."), true
+	}
+	return "", false
+}
+
 func parseBatchIPArgs(args []string) ([]string, bool) {
 	if len(args) == 0 {
 		return nil, false
@@ -85,11 +96,11 @@ func ipCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command {
 					if c.Args().Len() != 1 || !validIdempotencyKey(c.String("idempotency-key")) {
 						return invalid()
 					}
-					ip, ok := parseIPLiteral(c.Args().First())
+					target, ok := parseIPOrDomainTarget(c.Args().First())
 					if !ok {
 						return invalid()
 					}
-					payload := map[string]any{"ip": ip}
+					payload := map[string]any{"ip": target}
 					if c.Bool("include-ptr") {
 						payload["include_ptr"] = true
 					}

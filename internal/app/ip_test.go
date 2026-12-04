@@ -26,6 +26,13 @@ func TestIPCommandsUsePublishedGatewayContract(t *testing.T) {
 			args:   []string{"lookup", "1.1.1.1", "--json"},
 		},
 		{
+			name:   "lookup_domain",
+			path:   "/ip/v1/lookup",
+			body:   `{"ip":"antapi.dev"}`,
+			result: `{"ip":"104.21.48.10","version":4,"scope":"public","is_public":true,"resolution":{"input":"antapi.dev","normalized":"antapi.dev","selected_ip":"104.21.48.10","total_addresses":2}}`,
+			args:   []string{"lookup", "antapi.dev", "--json"},
+		},
+		{
 			name:   "lookup_v6_ptr_and_idempotency",
 			path:   "/ip/v1/lookup",
 			body:   `{"ip":"2606:4700:4700::1111","include_ptr":true}`,
@@ -106,7 +113,8 @@ func TestIPHelpAndValidationPrecedeConfiguration(t *testing.T) {
 	}
 	invalid := [][]string{
 		{"lookup"}, {"lookup", "1.1.1.1", "8.8.8.8"}, {"unknown"},
-		{"lookup", "example.com"},
+		{"lookup", "notadomain"},
+		{"lookup", "internal.local"},
 		{"lookup", "1.1.1.1/24"},
 		{"lookup", "1.1.1.1:443"},
 		{"lookup", "fe80::1%eth0"},
