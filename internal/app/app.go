@@ -47,6 +47,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, info Buil
 			dnsCommand(stdout, usageError),
 			sslCommand(stdout, usageError),
 			ipCommand(stdout, usageError),
+			domainCommand(stdout, usageError),
 			webCommand(stdout, usageError),
 			ocrCommand(stdout, usageError),
 			asrCommand(stdout, usageError),
@@ -113,5 +114,6 @@ func whoisCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Comman
 		Commands: []*cli.Command{
 			{Name: "lookup", Usage: i18n.LookupUsage, ArgsUsage: i18n.DomainArgument, OnUsageError: usageError, Flags: []cli.Flag{&cli.BoolFlag{Name: "json", Usage: i18n.JSONUsage, OnlyOnce: true}}, Action: action(true)},
 			{Name: "tlds", Usage: i18n.TLDUsage, OnUsageError: usageError, Flags: []cli.Flag{&cli.BoolFlag{Name: "json", Usage: i18n.JSONUsage, OnlyOnce: true}}, Action: action(false)},
+			whoisBatchCommand(stdout, usageError),
 		}}
 }

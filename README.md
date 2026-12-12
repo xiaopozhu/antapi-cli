@@ -6,7 +6,7 @@ The official AntAPI command-line client for terminal users and scripts. It uses 
 
 ## Status
 
-WHOIS lookup and TLD coverage, DNS lookup and email security (`dns`), SSL/TLS certificate inspection (`ssl`), IP & ASN intelligence (`ip`), Web Search & Fetch (`web`), Document OCR (`ocr`), Speech-to-Text (`asr`), Text-to-Speech (`tts`), profiles, JSON output, and five-platform release-candidate packaging are implemented. Development builds report `dev`. Async WHOIS batch jobs, login, and automatic retries are not implemented.
+WHOIS lookup, TLD coverage, and async batch jobs (`whois`), DNS lookup, batch lookup, and email security (`dns`), SSL/TLS certificate inspection, multi-IP consistency, and batch inspection (`ssl`), IP & ASN intelligence (`ip`), composite Domain Intelligence & Risk Profile (`domain`), Web Search & Fetch (`web`), Document OCR (`ocr`), Speech-to-Text (`asr`), Text-to-Speech (`tts`), profiles, JSON output, and five-platform release-candidate packaging are implemented. Development builds report `dev`. Login and automatic retries are not implemented.
 
 ## First use
 
@@ -28,13 +28,20 @@ antapi version --json
 antapi whois lookup example.com --json
 antapi whois lookup 例子.中国 --json
 antapi whois tlds --json
+antapi whois batch create example.com example.net --webhook-url https://hooks.example.com/whois --idempotency-key wb-001 --json
+antapi whois batch status <job-id> --json
+antapi whois batch results <job-id> --limit 100 --json
+antapi whois batch cancel <job-id> --json
 antapi dns lookup example.com --json
 antapi dns lookup example.com --types A,AAAA,MX,TXT --compare-resolvers --json
+antapi dns batch example.com antapi.dev --types A,MX --json
 antapi dns email-security example.com --dkim-selectors google,selector1 --analyze-spf --json
 antapi ssl inspect example.com --json
-antapi ssl inspect example.com --port 8443 --include-pem --json
+antapi ssl inspect example.com --port 8443 --include-pem --check-all-ips --json
+antapi ssl batch example.com antapi.dev --json
 antapi ip lookup 1.1.1.1 --include-ptr --json
 antapi ip batch 1.1.1.1 8.8.8.8 2606:4700:4700::1111 --json
+antapi domain profile antapi.dev --check-all-ips --json
 antapi web search "antapi docs" --count 5 --need-content --json
 antapi web fetch https://antapi.dev --json
 antapi ocr recognize ./document.pdf --purpose text_recognition --json

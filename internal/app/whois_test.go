@@ -127,7 +127,7 @@ func TestInvalidInputsPrecedeConfigurationAndNetwork(t *testing.T) {
 		{"whois", "lookup"}, {"whois", "lookup", "https://example.com", "--json"}, {"whois", "lookup", "a/b", "--json"},
 		{"whois", "lookup", "a\\b", "--json"}, {"whois", "lookup", "a?b", "--json"}, {"whois", "lookup", "a%2fb", "--json"},
 		{"whois", "lookup", "a\nb", "--json"}, {"whois", "lookup", "localhost", "--json"}, {"whois", "lookup", "a..com", "--json"},
-		{"whois", "tlds", "secret-value", "--json"}, {"whois", "batch"}, {"whois", "tlds", "--api-key", testKey},
+		{"whois", "tlds", "secret-value", "--json"}, {"whois", "unknown"}, {"whois", "tlds", "--api-key", testKey},
 	} {
 		code, out, err := execute(t, context.Background(), "/does/not/exist", args...)
 		if code != 2 || out != "" || strings.Contains(err, "secret-value") || strings.Contains(err, testKey) {

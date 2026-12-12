@@ -12,7 +12,11 @@ import (
 	"github.com/xiaopozhu/antapi-cli/internal/i18n"
 )
 
-const maxSSLResponseBytes = 512 << 10
+const (
+	maxSSLResponseBytes      = 512 << 10
+	maxSSLBatchResponseBytes = 2 << 20
+	maxSSLBatchDomains       = 20
+)
 
 func validSSLDomain(value string) bool {
 	if !validDomain(value) {
@@ -56,6 +60,7 @@ func sslCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command 
 				Flags: []cli.Flag{
 					&cli.IntFlag{Name: "port", Usage: i18n.SSLPortUsage, DefaultText: "443", OnlyOnce: true},
 					&cli.BoolFlag{Name: "include-pem", Usage: i18n.SSLIncludePEMUsage, OnlyOnce: true},
+					&cli.BoolFlag{Name: "check-all-ips", Usage: i18n.SSLCheckAllIPsUsage, OnlyOnce: true},
 					&cli.StringFlag{Name: "idempotency-key", Usage: i18n.IdempotencyUsage, OnlyOnce: true},
 					&cli.BoolFlag{Name: "json", Usage: i18n.JSONUsage, OnlyOnce: true},
 				},
@@ -74,6 +79,9 @@ func sslCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command 
 					if c.Bool("include-pem") {
 						payload["include_pem"] = true
 					}
+					if c.Bool("check-all-ips") {
+						payload["check_all_ips"] = true
+					}
 					config, err := commandConfig(c)
 					if err != nil {
 						return err
@@ -83,6 +91,44 @@ func sslCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command 
 						return invalid()
 					}
 					result, err := gatewayPOSTJSON(ctx, config, "/ssl/v1/inspect", body, c.String("idempotency-key"), maxSSLResponseBytes)
+					if err != nil {
+						return err
+					}
+					return json.NewEncoder(stdout).Encode(result)
+				},
+			},
+			{
+				Name: "batch", Usage: i18n.SSLBatchUsage, ArgsUsage: i18n.SSLBatchArgument, OnUsageError: usageError,
+				Flags: []cli.Flag{
+					&cli.IntFlag{Name: "port", Usage: i18n.SSLPortUsage, DefaultText: "443", OnlyOnce: true},
+					&cli.StringFlag{Name: "idempotency-key", Usage: i18n.IdempotencyUsage, OnlyOnce: true},
+					&cli.BoolFlag{Name: "json", Usage: i18n.JSONUsage, OnlyOnce: true},
+				},
+				Action: func(ctx context.Context, c *cli.Command) error {
+					if c.Args().Len() == 0 || !validIdempotencyKey(c.String("idempotency-key")) {
+						return invalid()
+					}
+					domains, ok := parseBatchDomainArgs(c.Args().Slice(), maxSSLBatchDomains, validSSLDomain)
+					if !ok {
+						return invalid()
+					}
+					payload := map[string]any{"domains": domains}
+					if c.IsSet("port") {
+						port := c.Int("port")
+						if !validSSLPort(port) {
+							return invalid()
+						}
+						payload["port"] = port
+					}
+					config, err := commandConfig(c)
+					if err != nil {
+						return err
+					}
+					body, err := json.Marshal(payload)
+					if err != nil {
+						return invalid()
+					}
+					result, err := gatewayPOSTJSON(ctx, config, "/ssl/v1/batch", body, c.String("idempotency-key"), maxSSLBatchResponseBytes)
 					if err != nil {
 						return err
 					}

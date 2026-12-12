@@ -13,7 +13,11 @@ import (
 	"github.com/xiaopozhu/antapi-cli/internal/i18n"
 )
 
-const maxDNSResponseBytes = 512 << 10
+const (
+	maxDNSResponseBytes      = 512 << 10
+	maxDNSBatchResponseBytes = 2 << 20
+	maxDNSBatchDomains       = 50
+)
 
 var dnsSelectorPattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9._-]{0,61}[a-z0-9])?$`)
 
@@ -74,6 +78,37 @@ func dnsDKIMSelectors(value string) ([]string, bool) {
 		}
 	}
 	return result, true
+}
+
+func parseBatchDomainArgs(args []string, maxCount int, validator func(string) bool) ([]string, bool) {
+	if len(args) == 0 {
+		return nil, false
+	}
+	seen := make(map[string]struct{}, len(args))
+	out := make([]string, 0, len(args))
+	total := 0
+	for _, arg := range args {
+		for _, part := range strings.Split(arg, ",") {
+			part = strings.TrimSpace(part)
+			if part == "" {
+				return nil, false
+			}
+			total++
+			if total > maxCount || !validator(part) {
+				return nil, false
+			}
+			key := strings.ToLower(strings.TrimSuffix(part, "."))
+			if _, dup := seen[key]; dup {
+				continue
+			}
+			seen[key] = struct{}{}
+			out = append(out, part)
+		}
+	}
+	if len(out) == 0 {
+		return nil, false
+	}
+	return out, true
 }
 
 func dnsCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command {
@@ -143,6 +178,43 @@ func dnsCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command 
 					&cli.StringFlag{Name: "dkim-selectors", Usage: i18n.DKIMSelectorsUsage, OnlyOnce: true},
 					&cli.BoolFlag{Name: "analyze-spf", Usage: i18n.AnalyzeSPFUsage, OnlyOnce: true},
 				), Action: action(true)},
+			{Name: "batch", Usage: i18n.DNSBatchUsage, ArgsUsage: i18n.DNSBatchArgument, OnUsageError: usageError,
+				Flags: []cli.Flag{
+					&cli.StringFlag{Name: "types", Usage: i18n.DNSRecordTypesUsage, OnlyOnce: true},
+					&cli.StringFlag{Name: "idempotency-key", Usage: i18n.IdempotencyUsage, OnlyOnce: true},
+					&cli.BoolFlag{Name: "json", Usage: i18n.JSONUsage, OnlyOnce: true},
+				},
+				Action: func(ctx context.Context, c *cli.Command) error {
+					if c.Args().Len() == 0 || !validIdempotencyKey(c.String("idempotency-key")) {
+						return invalid()
+					}
+					domains, ok := parseBatchDomainArgs(c.Args().Slice(), maxDNSBatchDomains, validDNSDomain)
+					if !ok {
+						return invalid()
+					}
+					payload := map[string]any{"domains": domains}
+					if c.IsSet("types") {
+						values, ok := dnsRecordTypes(c.String("types"))
+						if !ok {
+							return invalid()
+						}
+						payload["types"] = values
+					}
+					config, err := commandConfig(c)
+					if err != nil {
+						return err
+					}
+					body, err := json.Marshal(payload)
+					if err != nil {
+						return invalid()
+					}
+					result, err := gatewayPOSTJSON(ctx, config, "/dns/v1/batch", body, c.String("idempotency-key"), maxDNSBatchResponseBytes)
+					if err != nil {
+						return err
+					}
+					return json.NewEncoder(stdout).Encode(result)
+				},
+			},
 		},
 	}
 }
