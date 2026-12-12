@@ -78,8 +78,8 @@ func dnsDKIMSelectors(value string) ([]string, bool) {
 
 func dnsCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command {
 	invalid := func() error { return cli.Exit(i18n.InvalidInvocation, 2) }
-	flags := func(option *cli.StringFlag) []cli.Flag {
-		return []cli.Flag{option,
+	flags := func(option *cli.StringFlag, extra *cli.BoolFlag) []cli.Flag {
+		return []cli.Flag{option, extra,
 			&cli.StringFlag{Name: "idempotency-key", Usage: i18n.IdempotencyUsage, OnlyOnce: true},
 			&cli.BoolFlag{Name: "json", Usage: i18n.JSONUsage, OnlyOnce: true},
 		}
@@ -102,6 +102,12 @@ func dnsCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command 
 					return invalid()
 				}
 				payload[field] = values
+			}
+			if emailSecurity && c.Bool("analyze-spf") {
+				payload["analyze_spf"] = true
+			}
+			if !emailSecurity && c.Bool("compare-resolvers") {
+				payload["compare_resolvers"] = true
 			}
 			config, err := commandConfig(c)
 			if err != nil {
@@ -128,9 +134,15 @@ func dnsCommand(stdout io.Writer, usageError cli.OnUsageErrorFunc) *cli.Command 
 		},
 		Commands: []*cli.Command{
 			{Name: "lookup", Usage: i18n.DNSLookupUsage, ArgsUsage: i18n.DomainArgument, OnUsageError: usageError,
-				Flags: flags(&cli.StringFlag{Name: "types", Usage: i18n.DNSRecordTypesUsage, OnlyOnce: true}), Action: action(false)},
+				Flags: flags(
+					&cli.StringFlag{Name: "types", Usage: i18n.DNSRecordTypesUsage, OnlyOnce: true},
+					&cli.BoolFlag{Name: "compare-resolvers", Usage: i18n.CompareDNSUsage, OnlyOnce: true},
+				), Action: action(false)},
 			{Name: "email-security", Usage: i18n.DNSEmailUsage, ArgsUsage: i18n.DomainArgument, OnUsageError: usageError,
-				Flags: flags(&cli.StringFlag{Name: "dkim-selectors", Usage: i18n.DKIMSelectorsUsage, OnlyOnce: true}), Action: action(true)},
+				Flags: flags(
+					&cli.StringFlag{Name: "dkim-selectors", Usage: i18n.DKIMSelectorsUsage, OnlyOnce: true},
+					&cli.BoolFlag{Name: "analyze-spf", Usage: i18n.AnalyzeSPFUsage, OnlyOnce: true},
+				), Action: action(true)},
 		},
 	}
 }

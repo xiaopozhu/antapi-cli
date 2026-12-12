@@ -21,6 +21,8 @@ const (
 	DNSUsage            = "Look up DNS records and audit domain email security"
 	DNSLookupUsage      = "Resolve live DNS records through Gateway"
 	DNSEmailUsage       = "Audit MX, SPF, DMARC, MTA-STS, TLS-RPT, BIMI and optional DKIM selectors"
+	CompareDNSUsage     = "Compare records across configured public resolvers, ignoring TTL differences"
+	AnalyzeSPFUsage     = "Trace static SPF include and redirect dependencies"
 	DNSRecordTypesUsage = "Comma-separated A,AAAA,CNAME,MX,TXT,NS,SOA,CAA (default: all eight)"
 	DKIMSelectorsUsage  = "Comma-separated DKIM selectors (up to five distinct selectors)"
 	SSLUsage            = "Inspect SSL/TLS certificates, chain trust, and cipher configuration"

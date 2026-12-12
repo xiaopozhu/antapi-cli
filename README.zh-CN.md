@@ -29,8 +29,8 @@ antapi whois lookup example.com --json
 antapi whois lookup 例子.中国 --json
 antapi whois tlds --json
 antapi dns lookup example.com --json
-antapi dns lookup example.com --types A,AAAA,MX,TXT --json
-antapi dns email-security example.com --dkim-selectors google,selector1 --json
+antapi dns lookup example.com --types A,AAAA,MX,TXT --compare-resolvers --json
+antapi dns email-security example.com --dkim-selectors google,selector1 --analyze-spf --json
 antapi ssl inspect example.com --json
 antapi ssl inspect example.com --port 8443 --include-pem --json
 antapi ip lookup 1.1.1.1 --include-ptr --json
@@ -47,6 +47,8 @@ antapi tts synthesize --text "Hello AntAPI" --voice stella --output ./speech.wav
 `--config PATH`、`--profile NAME`、`--gateway-url ORIGIN`、`--core-url ORIGIN` 为非敏感配置覆盖，放在产品子命令（`whois`、`dns`、`ssl`、`web`、`ocr`、`asr`、`tts`）之前。AK 不接受命令参数；通过私密运行环境注入 `ANTAPI_API_KEY`，不要把真实值放入 shell 历史。
 
 各命令仅访问 Gateway 公开路径（`/whois/v1/domains/{domain}`、`/whois/v1/tlds`、`/dns/v1/lookup`、`/dns/v1/email-security`、`/ssl/v1/inspect`、`/web/v1/search`、`/web/v1/fetch`、`/ocr/v1/recognize`、`/asr/v1/transcribe`、`/tts/v1/synthesize`），不调用 Core。付费 POST 命令支持可选 `--idempotency-key`，绝不自动换键重提。`core_url` 仅保留集中配置位置供后续公开 Catalog 兼容核验；不会向 Core 发送 AK。
+
+`dns lookup` 可加 `--compare-resolvers` 比较公共解析器的结果，忽略 TTL 差异。`dns email-security` 可加 `--analyze-spf` 静态追踪 SPF 的 include 和 redirect 依赖。两项默认关闭。
 
 `dns lookup` 默认查询全部八类记录，`--types` 可指定逗号分隔的 `A,AAAA,CNAME,MX,TXT,NS,SOA,CAA` 子集。`dns email-security` 检查邮件认证与传输相关的 DNS 配置，`--dkim-selectors` 可传入最多五个不同的选择器；列表忽略大小写并去重。DNS 记录名支持下划线，如 `_acme-challenge.example.com`，拒绝 IP 和私有/受限后缀。两个命令均为付费 API 调用，保留公开响应及凭证元数据，支持 `--json` 与 `--idempotency-key`。明确的 NXDOMAIN 结论属于成功计费查询，价格与重试规则以正式 API Reference 为准。
 

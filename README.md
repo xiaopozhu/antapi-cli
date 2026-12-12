@@ -29,8 +29,8 @@ antapi whois lookup example.com --json
 antapi whois lookup 例子.中国 --json
 antapi whois tlds --json
 antapi dns lookup example.com --json
-antapi dns lookup example.com --types A,AAAA,MX,TXT --json
-antapi dns email-security example.com --dkim-selectors google,selector1 --json
+antapi dns lookup example.com --types A,AAAA,MX,TXT --compare-resolvers --json
+antapi dns email-security example.com --dkim-selectors google,selector1 --analyze-spf --json
 antapi ssl inspect example.com --json
 antapi ssl inspect example.com --port 8443 --include-pem --json
 antapi ip lookup 1.1.1.1 --include-ptr --json
@@ -47,6 +47,8 @@ Configure only `ANTAPI_API_KEY` privately in your local environment. The CLI def
 Root flags `--config PATH`, `--profile NAME`, `--gateway-url ORIGIN`, and `--core-url ORIGIN` override non-secret settings. Put them before the product subcommand (`whois`, `dns`, `ssl`, `web`, `ocr`, `asr`, or `tts`). API keys are never command-line arguments.
 
 Commands call only public Gateway paths (`/whois/v1/domains/{domain}`, `/whois/v1/tlds`, `/dns/v1/lookup`, `/dns/v1/email-security`, `/ssl/v1/inspect`, `/web/v1/search`, `/web/v1/fetch`, `/ocr/v1/recognize`, `/asr/v1/transcribe`, and `/tts/v1/synthesize`). They do not access databases or the internal Own API. Paid POST commands accept an optional `--idempotency-key` header and never automatically retry with a different key. The optional `core_url` setting is reserved for future public Catalog checks; commands do not call Core API or send keys there.
+
+Add `--compare-resolvers` to `dns lookup` to compare answers across public resolvers, ignoring TTL differences. Add `--analyze-spf` to `dns email-security` to trace static SPF include and redirect dependencies. Both options are off by default.
 
 `dns lookup` queries all eight record types by default; `--types` selects a comma-separated subset of `A,AAAA,CNAME,MX,TXT,NS,SOA,CAA`. `dns email-security` checks email authentication and transport DNS configuration; `--dkim-selectors` optionally supplies up to five distinct selectors. Lists ignore case and normalize duplicate entries. DNS hostnames may contain underscores, such as `_acme-challenge.example.com`; IP literals and private/reserved suffixes are rejected. Both commands are paid API calls, preserve the platform response and receipt metadata, and accept `--json` and `--idempotency-key`. A conclusive NXDOMAIN result is a successful billable lookup; consult the published API reference for pricing and retry rules.
 

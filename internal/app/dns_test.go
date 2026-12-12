@@ -20,6 +20,9 @@ func TestDNSCommandsUsePublishedGatewayContract(t *testing.T) {
 		args                     []string
 	}{
 		{"lookup_defaults", "/dns/v1/lookup", `{"domain":"例子.中国"}`, `{"domain":{"normalized":"xn--fsqu00a.xn--fiqs8s"},"summary":{"status":"nxdomain","total_records":0}}`, []string{"lookup", "例子.中国", "--json"}},
+		{"compare", "/dns/v1/lookup", `{"domain":"example.com","types":["MX"],"compare_resolvers":true}`, `{"comparison":{"state":"consistent"}}`, []string{"lookup", "example.com", "--compare-resolvers", "--types", "MX", "--json"}},
+		{"spf", "/dns/v1/email-security", `{"domain":"example.com","dkim_selectors":["google"],"analyze_spf":true}`, `{"spf":{"analysis":{"state":"complete"}}}`, []string{"email-security", "example.com", "--analyze-spf", "--dkim-selectors", "google", "--json"}},
+		{"compare_off", "/dns/v1/lookup", `{"domain":"example.com"}`, `{}`, []string{"lookup", "example.com", "--compare-resolvers=false"}},
 		{"lookup_types", "/dns/v1/lookup", `{"domain":"_acme-challenge.example.com","types":["A","MX","TXT"]}`, `{"records":{"a":[{"value":"192.0.2.1","ttl":300}]}}`, []string{"lookup", "_acme-challenge.example.com", "--types", "a, MX,TXT,A", "--json"}},
 		{"email_defaults", "/dns/v1/email-security", `{"domain":"antapi.dev"}`, `{"summary":{"score":30,"grade":"F","issues":[]}}`, []string{"email-security", "antapi.dev", "--json"}},
 		{"email_selectors", "/dns/v1/email-security", `{"domain":"antapi.dev","dkim_selectors":["google","selector1","mail._a"]}`, `{"dkim":[{"selector":"google","found":true}],"summary":{"score":60,"grade":"C"}}`, []string{"email-security", "antapi.dev", "--dkim-selectors", "Google, selector1,GOOGLE,mail._a", "--idempotency-key", "dns-job-1", "--json"}},
@@ -86,11 +89,20 @@ func TestDNSHelpAndValidationPrecedeConfiguration(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "missing-config.json")
 	for _, args := range [][]string{{"dns"}, {"dns", "--help"}, {"dns", "lookup", "--help"}, {"dns", "email-security", "--help"}} {
 		code, out, errOut := execute(t, context.Background(), missing, args...)
+		if len(args) == 3 {
+			flag := map[string]string{"lookup": "--compare-resolvers", "email-security": "--analyze-spf"}[args[1]]
+			if !strings.Contains(out, flag) {
+				t.Errorf("help is missing %s", flag)
+			}
+		}
 		if code != 0 || out == "" || errOut != "" {
 			t.Fatalf("help read configuration: args=%v code=%d stderr=%s", args, code, errOut)
 		}
 	}
 	invalid := [][]string{
+		{"lookup", "example.com", "--analyze-spf"}, {"email-security", "example.com", "--compare-resolvers"},
+		{"lookup", "example.com", "--compare-resolvers", "--compare-resolvers"},
+		{"email-security", "example.com", "--analyze-spf", "--analyze-spf"},
 		{"lookup"}, {"lookup", "example.com", "extra"}, {"unknown"},
 		{"lookup", "example.com", "--types", "ANY"}, {"lookup", "example.com", "--types", ""},
 		{"lookup", "example.com", "--types", "A,,TXT"},
