@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/xiaopozhu/antapi-cli/internal/i18n"
+	"github.com/antapi-dev/antapi-cli/internal/i18n"
 	"net/http"
 	"net/http/httptest"
 	"net/url"

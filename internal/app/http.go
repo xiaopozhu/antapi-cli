@@ -18,7 +18,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/xiaopozhu/antapi-cli/internal/i18n"
+	"github.com/antapi-dev/antapi-cli/internal/i18n"
 )
 
 const (

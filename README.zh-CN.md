@@ -136,4 +136,4 @@ Tar 根成员为 `antapi`，ZIP 根成员为 `antapi.exe`。`SHA256SUMS` 包含�
 
 API 和 CLI 使用独立版本。发布归档固定源码 commit 与校验和。
 
-`CI` 工作流（`.github/workflows/ci.yml`）在 push、PR 和手动触发时执行验证。`Release` 工作流（`.github/workflows/release.yml`）在推送规范 `vX.Y.Z` tag 或手动 `workflow_dispatch` 时触发：校验固定源码 commit 后复用 `scripts/build-release.sh` 构建五平台候选制品、上传为 Workflow Artifact，并创建不可覆盖已有版本的 GitHub Release（附 `SHA256SUMS` 与 `manifest.json`，手动触发时可关闭 `publish` 仅生成候选制品）。CLI 支持的 API 产品在 `supported-apis.json` 中声明；配置 `ANTAPI_SYNC_TOKEN` Secret 后，发版完成会自动向 `xiaopozhu/antapi` 派发 `cli-release-published` 事件，自动同步 Core API `client_releases` 配置并更新 Admin、Console 与 Site。
+`CI` 工作流（`.github/workflows/ci.yml`）在 push、PR 和手动触发时执行验证。`Release` 工作流（`.github/workflows/release.yml`）在推送规范 `vX.Y.Z` tag 或手动 `workflow_dispatch` 时触发：校验固定源码 commit 后复用 `scripts/build-release.sh` 构建五平台候选制品、上传为 Workflow Artifact，并创建不可覆盖已有版本的 GitHub Release（附 `SHA256SUMS` 与 `manifest.json`，手动触发时可关闭 `publish` 仅生成候选制品）。CLI 支持的 API 产品在 `supported-apis.json` 中声明；配置 `ANTAPI_SYNC_TOKEN` Secret 后，发版完成会自动向 `antapi-dev/antapi` 派发 `cli-release-published` 事件，自动同步 Core API `client_releases` 配置并更新 Admin、Console 与 Site。

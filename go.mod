@@ -1,4 +1,4 @@
-module github.com/xiaopozhu/antapi-cli
+module github.com/antapi-dev/antapi-cli
 
 go 1.27.2
 

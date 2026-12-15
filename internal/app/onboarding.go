@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/antapi-dev/antapi-cli/internal/i18n"
 	"github.com/urfave/cli/v3"
-	"github.com/xiaopozhu/antapi-cli/internal/i18n"
 )
 
 // onboardingCommands 仅提供本机引导与配置检查，不读取终端输入、不写文件或调用 API。

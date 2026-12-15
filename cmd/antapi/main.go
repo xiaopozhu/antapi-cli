@@ -4,7 +4,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/xiaopozhu/antapi-cli/internal/app"
+	"github.com/antapi-dev/antapi-cli/internal/app"
 )
 
 // 正式制品由发布流水线通过 -ldflags 注入，开发构建保持可识别的默认值。

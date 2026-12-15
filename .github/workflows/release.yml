@@ -326,7 +326,7 @@ jobs:
           COMMIT: ${{ needs.build.outputs.commit }}
           SUPPORTED_APIS: ${{ needs.build.outputs.supported_apis }}
           ANTAPI_SYNC_TOKEN: ${{ secrets.ANTAPI_SYNC_TOKEN }}
-          TARGET_REPO: xiaopozhu/antapi
+          TARGET_REPO: antapi-dev/antapi
         run: |
           set -euo pipefail
           if [ -z "$ANTAPI_SYNC_TOKEN" ]; then

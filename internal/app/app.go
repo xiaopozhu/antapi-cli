@@ -10,7 +10,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/xiaopozhu/antapi-cli/internal/i18n"
+	"github.com/antapi-dev/antapi-cli/internal/i18n"
 )
 
 // BuildInfo 保存编译时注入的信息，不包含凭据或运行配置。

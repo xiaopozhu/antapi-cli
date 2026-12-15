@@ -10,7 +10,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/xiaopozhu/antapi-cli/internal/i18n"
+	"github.com/antapi-dev/antapi-cli/internal/i18n"
 )
 
 const (
